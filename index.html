@@ -1,0 +1,1083 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KOVA — Engineered for Every Keystroke</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg: #0a0a0b;
+      --bg-card: rgba(255,255,255,0.03);
+      --text: #e8e6e3;
+      --text-dim: #6b6b6b;
+      --accent: #c9a86c;
+      --accent2: #7b8cde;
+      --accent3: #de7b7b;
+      --border: rgba(255,255,255,0.06);
+    }
+
+    html { scroll-behavior: auto; }
+
+    body {
+      font-family: 'Inter', -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ─── NAV ─── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 20px 48px;
+      background: rgba(10,10,11,0.7);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      transition: transform 0.4s ease;
+    }
+    .nav-logo {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 22px; font-weight: 700; letter-spacing: 4px;
+      color: var(--text);
+    }
+    .nav-links { display: flex; gap: 32px; align-items: center; }
+    .nav-links a {
+      color: var(--text-dim); text-decoration: none; font-size: 13px;
+      letter-spacing: 1px; text-transform: uppercase; font-weight: 500;
+      transition: color 0.3s;
+    }
+    .nav-links a:hover { color: var(--text); }
+    .nav-cta {
+      padding: 10px 24px; border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 0; font-size: 11px; letter-spacing: 2px;
+      text-transform: uppercase; cursor: pointer;
+      background: transparent; color: var(--text);
+      transition: all 0.3s;
+    }
+    .nav-cta:hover { background: var(--text); color: var(--bg); }
+
+    /* ─── CANVAS ─── */
+    #three-canvas {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      z-index: 1; pointer-events: none;
+    }
+
+    /* ─── SCROLL CONTAINER ─── */
+    .scroll-container { position: relative; z-index: 2; pointer-events: none; }
+    .scroll-container * { pointer-events: auto; }
+
+    /* ─── SECTIONS ─── */
+    section {
+      min-height: 100vh; display: flex; align-items: center;
+      justify-content: center; position: relative;
+      padding: 120px 48px;
+    }
+
+    /* HERO */
+    .hero {
+      min-height: 100vh; text-align: center; flex-direction: column;
+      justify-content: flex-end; padding-bottom: 80px;
+    }
+    .hero-tag {
+      font-size: 11px; letter-spacing: 4px; text-transform: uppercase;
+      color: var(--accent); margin-bottom: 20px;
+      opacity: 0; transform: translateY(20px);
+      animation: fadeUp 1s 0.3s forwards;
+    }
+    .hero h1 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(40px, 7vw, 88px);
+      font-weight: 300; line-height: 1.05;
+      letter-spacing: -2px; max-width: 800px;
+      opacity: 0; transform: translateY(30px);
+      animation: fadeUp 1s 0.5s forwards;
+    }
+    .hero p {
+      font-size: 16px; color: var(--text-dim); margin-top: 20px;
+      max-width: 440px; line-height: 1.7;
+      opacity: 0; transform: translateY(20px);
+      animation: fadeUp 1s 0.7s forwards;
+    }
+    .hero-btns {
+      display: flex; gap: 16px; margin-top: 36px; justify-content: center;
+      opacity: 0; transform: translateY(20px);
+      animation: fadeUp 1s 0.9s forwards;
+    }
+    .btn-primary {
+      padding: 14px 36px; background: var(--text); color: var(--bg);
+      border: none; font-size: 12px; letter-spacing: 2px; text-transform: uppercase;
+      cursor: pointer; font-weight: 600; transition: all 0.3s;
+    }
+    .btn-primary:hover { background: var(--accent); }
+    .btn-secondary {
+      padding: 14px 36px; background: transparent; color: var(--text);
+      border: 1px solid rgba(255,255,255,0.15); font-size: 12px;
+      letter-spacing: 2px; text-transform: uppercase; cursor: pointer;
+      font-weight: 500; transition: all 0.3s;
+    }
+    .btn-secondary:hover { border-color: var(--text); }
+
+    .scroll-hint {
+      position: absolute; bottom: 32px; left: 50%; transform: translateX(-50%);
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+      opacity: 0; animation: fadeUp 1s 1.2s forwards;
+    }
+    .scroll-hint span { font-size: 10px; letter-spacing: 3px; color: var(--text-dim); text-transform: uppercase; }
+    .scroll-line {
+      width: 1px; height: 40px; background: linear-gradient(to bottom, var(--accent), transparent);
+      animation: scrollPulse 2s infinite;
+    }
+
+    @keyframes fadeUp { to { opacity: 1; transform: translateY(0); } }
+    @keyframes scrollPulse { 0%,100% { opacity: 0.3; } 50% { opacity: 1; } }
+
+    /* SPACER for scroll-driven 3D */
+    .scroll-spacer { min-height: 400vh; }
+
+    /* EXPLODED VIEW LABELS */
+    .explode-section {
+      min-height: 300vh; position: relative;
+    }
+    .explode-label {
+      position: sticky; top: 50%; left: 48px;
+      transform: translateY(-50%);
+      pointer-events: none;
+      transition: opacity 0.5s;
+      max-width: 360px;
+    }
+    .explode-label .label-tag {
+      font-size: 10px; letter-spacing: 4px; text-transform: uppercase;
+      color: var(--accent); margin-bottom: 8px;
+    }
+    .explode-label h2 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 36px; font-weight: 400; letter-spacing: -1px;
+    }
+    .explode-label p {
+      font-size: 14px; color: var(--text-dim); line-height: 1.7; margin-top: 12px;
+    }
+
+    /* TEXT SECTIONS */
+    .info-section {
+      display: flex; flex-direction: column; align-items: center;
+      text-align: center; background: var(--bg);
+    }
+    .info-section .section-tag {
+      font-size: 10px; letter-spacing: 4px; text-transform: uppercase;
+      color: var(--accent); margin-bottom: 16px;
+    }
+    .info-section h2 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(28px, 4vw, 48px); font-weight: 300;
+      letter-spacing: -1px; max-width: 600px;
+    }
+    .info-section p {
+      font-size: 15px; color: var(--text-dim); line-height: 1.8;
+      max-width: 500px; margin-top: 16px;
+    }
+
+    /* FEATURE GRID */
+    .features-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 1px; margin-top: 60px; width: 100%; max-width: 1000px;
+      background: var(--border);
+    }
+    .feature-card {
+      background: var(--bg); padding: 48px 32px;
+      transition: background 0.3s;
+    }
+    .feature-card:hover { background: rgba(255,255,255,0.02); }
+    .feature-icon {
+      width: 40px; height: 40px; margin-bottom: 20px;
+      border: 1px solid var(--border); border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px;
+    }
+    .feature-card h3 {
+      font-size: 15px; font-weight: 500; margin-bottom: 8px;
+      letter-spacing: 0.5px;
+    }
+    .feature-card p {
+      font-size: 13px; color: var(--text-dim); line-height: 1.7;
+    }
+
+    /* SWITCH SECTION */
+    .switch-section {
+      flex-direction: column; background: var(--bg);
+    }
+    .switch-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 24px; margin-top: 48px; max-width: 900px; width: 100%;
+    }
+    .switch-card {
+      border: 1px solid var(--border); padding: 36px 28px;
+      transition: all 0.4s; position: relative; overflow: hidden;
+    }
+    .switch-card::before {
+      content: ''; position: absolute; top: 0; left: 0;
+      width: 100%; height: 2px; transform: scaleX(0);
+      transition: transform 0.4s;
+    }
+    .switch-card:nth-child(1)::before { background: var(--accent3); }
+    .switch-card:nth-child(2)::before { background: var(--accent); }
+    .switch-card:nth-child(3)::before { background: var(--accent2); }
+    .switch-card:hover::before { transform: scaleX(1); }
+    .switch-card:hover { border-color: rgba(255,255,255,0.12); }
+    .switch-type {
+      font-size: 10px; letter-spacing: 3px; text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+    .switch-card:nth-child(1) .switch-type { color: var(--accent3); }
+    .switch-card:nth-child(2) .switch-type { color: var(--accent); }
+    .switch-card:nth-child(3) .switch-type { color: var(--accent2); }
+    .switch-card h3 { font-size: 20px; font-weight: 400; margin-bottom: 10px; }
+    .switch-card p { font-size: 13px; color: var(--text-dim); line-height: 1.7; }
+    .switch-stat {
+      margin-top: 20px; padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+    .switch-stat span { font-size: 11px; color: var(--text-dim); letter-spacing: 1px; }
+    .switch-stat strong { display: block; font-size: 22px; font-weight: 300; margin-top: 4px; }
+
+    /* MATERIALS */
+    .materials-section {
+      flex-direction: column; background: var(--bg);
+    }
+    .material-row {
+      display: flex; gap: 48px; margin-top: 48px; max-width: 900px;
+      flex-wrap: wrap; justify-content: center;
+    }
+    .material-item { flex: 1; min-width: 180px; max-width: 220px; }
+    .material-swatch {
+      width: 100%; aspect-ratio: 1; margin-bottom: 16px;
+      border: 1px solid var(--border); position: relative; overflow: hidden;
+    }
+    .material-swatch-inner {
+      width: 100%; height: 100%;
+    }
+    .mat-aluminum { background: linear-gradient(135deg, #3a3a3e, #1a1a1e, #2a2a2e, #1a1a1e); }
+    .mat-pbt { background: linear-gradient(135deg, #1c1c1c, #2a2a2a, #1f1f1f); }
+    .mat-gasket { background: linear-gradient(135deg, #1e1816, #2a221e, #1e1816); }
+    .mat-pcb { background: linear-gradient(135deg, #0f1a12, #1a2e1e, #0f1a12); }
+    .material-item h4 { font-size: 14px; font-weight: 500; }
+    .material-item p { font-size: 12px; color: var(--text-dim); line-height: 1.6; margin-top: 4px; }
+
+    /* RGB SECTION */
+    .rgb-section {
+      flex-direction: column; background: var(--bg);
+      overflow: hidden;
+    }
+    .rgb-bar {
+      width: 80%; max-width: 600px; height: 3px; margin-top: 32px;
+      border-radius: 2px;
+      background: linear-gradient(90deg, #ff3366, #ff6633, #ffcc33, #33ff66, #3366ff, #9933ff, #ff3366);
+      background-size: 200% 100%;
+      animation: rgbShift 4s linear infinite;
+    }
+    @keyframes rgbShift { to { background-position: 200% 0; } }
+
+    .rgb-modes {
+      display: flex; gap: 32px; margin-top: 40px; flex-wrap: wrap; justify-content: center;
+    }
+    .rgb-mode {
+      padding: 12px 24px; border: 1px solid var(--border);
+      font-size: 12px; letter-spacing: 1px; color: var(--text-dim);
+      cursor: pointer; transition: all 0.3s;
+    }
+    .rgb-mode:hover, .rgb-mode.active {
+      color: var(--text); border-color: rgba(255,255,255,0.2);
+    }
+
+    /* SOUND SECTION */
+    .sound-section { flex-direction: column; background: var(--bg); }
+    .waveform {
+      display: flex; align-items: center; gap: 3px;
+      margin-top: 40px; height: 60px;
+    }
+    .wave-bar {
+      width: 4px; background: var(--accent); border-radius: 2px;
+      animation: waveAnim 1.5s ease-in-out infinite;
+    }
+    @keyframes waveAnim {
+      0%, 100% { height: 10px; opacity: 0.3; }
+      50% { height: 50px; opacity: 1; }
+    }
+    .sound-specs {
+      display: flex; gap: 48px; margin-top: 40px;
+    }
+    .sound-spec { text-align: center; }
+    .sound-spec strong {
+      display: block; font-size: 28px; font-weight: 300;
+      font-family: 'Space Grotesk', sans-serif;
+    }
+    .sound-spec span { font-size: 11px; color: var(--text-dim); letter-spacing: 1px; text-transform: uppercase; }
+
+    /* CTA FOOTER */
+    .cta-section {
+      flex-direction: column; min-height: 80vh;
+      background: var(--bg);
+    }
+    .cta-section h2 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(32px, 5vw, 56px); font-weight: 300;
+      letter-spacing: -1px; text-align: center;
+    }
+    .cta-section p {
+      font-size: 15px; color: var(--text-dim); margin-top: 16px;
+      text-align: center; max-width: 400px; line-height: 1.7;
+    }
+    .cta-section .hero-btns { margin-top: 32px; }
+    .cta-price {
+      margin-top: 48px; text-align: center;
+    }
+    .cta-price .price {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 48px; font-weight: 300;
+    }
+    .cta-price span { font-size: 13px; color: var(--text-dim); display: block; margin-top: 4px; }
+
+    /* FOOTER */
+    footer {
+      padding: 48px; border-top: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center;
+      background: var(--bg); position: relative; z-index: 2;
+    }
+    footer span { font-size: 12px; color: var(--text-dim); }
+
+    /* SCROLL REVEAL */
+    .reveal {
+      opacity: 0; transform: translateY(40px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    /* RESPONSIVE */
+    @media (max-width: 768px) {
+      nav { padding: 16px 24px; }
+      .nav-links { display: none; }
+      section { padding: 80px 24px; }
+      .features-grid { grid-template-columns: 1fr; }
+      .switch-grid { grid-template-columns: 1fr; }
+      .explode-label { left: 24px; max-width: 260px; }
+      .explode-label h2 { font-size: 24px; }
+      .material-row { gap: 24px; }
+      .sound-specs { flex-direction: column; gap: 24px; }
+      footer { flex-direction: column; gap: 16px; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <div class="nav-logo">KOVA.</div>
+    <div class="nav-links">
+      <a href="#">Build</a>
+      <a href="#">Switches</a>
+      <a href="#">Materials</a>
+      <a href="#">Sound</a>
+      <a href="#">Specs</a>
+    </div>
+    <button class="nav-cta">Pre-order</button>
+  </nav>
+
+  <!-- 3D Canvas -->
+  <canvas id="three-canvas"></canvas>
+
+  <!-- Scroll Content -->
+  <div class="scroll-container">
+
+    <!-- HERO -->
+    <section class="hero">
+      <div class="hero-tag">Precision crafted · Gasket mounted · Hot-swappable</div>
+      <h1>Engineered for Every Keystroke</h1>
+      <p>A premium mechanical keyboard with precision acoustics, refined materials, and immersive typing feel.</p>
+      <div class="hero-btns">
+        <button class="btn-primary">Explore the Build</button>
+        <button class="btn-secondary">Pre-order Now</button>
+      </div>
+      <div class="scroll-hint">
+        <span>Scroll to explore</span>
+        <div class="scroll-line"></div>
+      </div>
+    </section>
+
+    <!-- SCROLL SPACER FOR 3D ANIMATION -->
+    <div class="scroll-spacer" id="explode-zone"></div>
+
+    <!-- ANATOMY LABELS (sticky overlays) -->
+
+    <!-- SWITCH SECTION -->
+    <section class="switch-section info-section">
+      <div class="reveal">
+        <div class="section-tag">Switch Options</div>
+        <h2>Choose Your Feel</h2>
+        <p>Three distinct switch profiles tuned for precision, comfort, and responsiveness.</p>
+      </div>
+      <div class="switch-grid reveal">
+        <div class="switch-card">
+          <div class="switch-type">Tactile</div>
+          <h3>Azure Bump</h3>
+          <p>A gentle tactile bump provides confirmation without fatigue. Ideal for extended typing sessions.</p>
+          <div class="switch-stat">
+            <span>Actuation Force</span>
+            <strong>55g</strong>
+          </div>
+        </div>
+        <div class="switch-card">
+          <div class="switch-type">Linear</div>
+          <h3>Silk Glide</h3>
+          <p>Butter-smooth linear travel with zero bump. Perfect for gaming and rapid keystrokes.</p>
+          <div class="switch-stat">
+            <span>Actuation Force</span>
+            <strong>45g</strong>
+          </div>
+        </div>
+        <div class="switch-card">
+          <div class="switch-type">Clicky</div>
+          <h3>Crisp Click</h3>
+          <p>Satisfying audible click with each press. For those who love the classic mechanical feel.</p>
+          <div class="switch-stat">
+            <span>Actuation Force</span>
+            <strong>60g</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MATERIALS -->
+    <section class="materials-section info-section">
+      <div class="reveal">
+        <div class="section-tag">Materials</div>
+        <h2>Built With Intention</h2>
+        <p>Every material chosen for acoustics, durability, and feel.</p>
+      </div>
+      <div class="material-row reveal">
+        <div class="material-item">
+          <div class="material-swatch"><div class="material-swatch-inner mat-aluminum"></div></div>
+          <h4>6063 Aluminum</h4>
+          <p>CNC-machined case with anodized finish. Rigid, resonant, refined.</p>
+        </div>
+        <div class="material-item">
+          <div class="material-swatch"><div class="material-swatch-inner mat-pbt"></div></div>
+          <h4>PBT Keycaps</h4>
+          <p>Double-shot PBT with a textured surface that resists shine and wear.</p>
+        </div>
+        <div class="material-item">
+          <div class="material-swatch"><div class="material-swatch-inner mat-gasket"></div></div>
+          <h4>Gasket Mount</h4>
+          <p>Silicone gaskets isolate the plate for a softer, more even typing feel.</p>
+        </div>
+        <div class="material-item">
+          <div class="material-swatch"><div class="material-swatch-inner mat-pcb"></div></div>
+          <h4>Hot-swap PCB</h4>
+          <p>Swap switches without soldering. Kailh hot-swap sockets for every key.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- FEATURES -->
+    <section class="info-section" style="padding-bottom: 0;">
+      <div style="width:100%; max-width:1000px;">
+        <div class="reveal" style="text-align:center; margin-bottom: 48px;">
+          <div class="section-tag">Features</div>
+          <h2>Every Detail, Considered</h2>
+        </div>
+        <div class="features-grid reveal">
+          <div class="feature-card">
+            <div class="feature-icon">⚡</div>
+            <h3>USB-C & Wireless</h3>
+            <p>Tri-mode connectivity: USB-C, Bluetooth 5.1, and 2.4GHz wireless with 1ms polling.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">🔋</div>
+            <h3>200 Hour Battery</h3>
+            <p>4000mAh battery lasts weeks on a single charge with RGB off, hours with full glow.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">🎛</div>
+            <h3>Rotary Encoder</h3>
+            <p>Precision aluminum knob for volume, zoom, brush size, or any custom mapping.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">💾</div>
+            <h3>Onboard Memory</h3>
+            <p>Store up to 5 profiles on the keyboard itself. Plug in anywhere and go.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">🔇</div>
+            <h3>Sound Dampening</h3>
+            <p>Dual-layer IXPE and PE foam between plate and PCB eliminates ping and hollowness.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">🛠</div>
+            <h3>QMK / VIA</h3>
+            <p>Full programmability with open-source firmware. Remap every key, layer, and macro.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RGB -->
+    <section class="rgb-section info-section">
+      <div class="reveal">
+        <div class="section-tag">Illumination</div>
+        <h2>16.8 Million Colors</h2>
+        <p>South-facing RGB LEDs with per-key customization. Light that complements, never distracts.</p>
+      </div>
+      <div class="rgb-bar reveal"></div>
+      <div class="rgb-modes reveal">
+        <div class="rgb-mode active">Reactive</div>
+        <div class="rgb-mode">Wave</div>
+        <div class="rgb-mode">Breathe</div>
+        <div class="rgb-mode">Spectrum</div>
+        <div class="rgb-mode">Static</div>
+        <div class="rgb-mode">Custom</div>
+      </div>
+    </section>
+
+    <!-- SOUND -->
+    <section class="sound-section info-section">
+      <div class="reveal">
+        <div class="section-tag">Acoustics</div>
+        <h2>Tuned to Perfection</h2>
+        <p>Every layer engineered to produce a deep, muted thock with zero rattle.</p>
+      </div>
+      <div class="waveform reveal" id="waveform"></div>
+      <div class="sound-specs reveal">
+        <div class="sound-spec">
+          <strong>~52dB</strong>
+          <span>Sound Level</span>
+        </div>
+        <div class="sound-spec">
+          <strong>3.8mm</strong>
+          <span>Key Travel</span>
+        </div>
+        <div class="sound-spec">
+          <strong>1.8mm</strong>
+          <span>Actuation Point</span>
+        </div>
+        <div class="sound-spec">
+          <strong>1000Hz</strong>
+          <span>Polling Rate</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- FINAL CTA -->
+    <section class="cta-section">
+      <div class="reveal">
+        <h2>Your Next Keyboard,<br>Perfected.</h2>
+        <p>Ships worldwide. 2-year warranty. 30-day trial with free returns.</p>
+        <div class="hero-btns">
+          <button class="btn-primary">Pre-order Now</button>
+          <button class="btn-secondary">Join Waitlist</button>
+        </div>
+        <div class="cta-price">
+          <div class="price">$329</div>
+          <span>Pre-order deposit: $49 · Ships Q3 2026</span>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <span>© 2026 KOVA. All rights reserved.</span>
+      <span style="display:flex;gap:24px;">
+        <a href="#" style="color:var(--text-dim);text-decoration:none;font-size:12px;">Privacy</a>
+        <a href="#" style="color:var(--text-dim);text-decoration:none;font-size:12px;">Terms</a>
+        <a href="#" style="color:var(--text-dim);text-decoration:none;font-size:12px;">Support</a>
+      </span>
+    </footer>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script>
+    // ─── WAVEFORM BARS ───
+    const waveformEl = document.getElementById('waveform');
+    for (let i = 0; i < 60; i++) {
+      const bar = document.createElement('div');
+      bar.className = 'wave-bar';
+      bar.style.animationDelay = (i * 0.05) + 's';
+      bar.style.height = (10 + Math.random() * 40) + 'px';
+      waveformEl.appendChild(bar);
+    }
+
+    // ─── SCROLL REVEAL ───
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+    }, { threshold: 0.15 });
+    document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+    // ─── RGB MODES ───
+    document.querySelectorAll('.rgb-mode').forEach(m => {
+      m.addEventListener('click', () => {
+        document.querySelectorAll('.rgb-mode').forEach(x => x.classList.remove('active'));
+        m.classList.add('active');
+      });
+    });
+
+    // ─── THREE.JS KEYBOARD ───
+    const canvas = document.getElementById('three-canvas');
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.0;
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.1, 100);
+    camera.position.set(0, 6, 12);
+    camera.lookAt(0, 0, 0);
+
+    // ── LIGHTS ──
+    const ambientLight = new THREE.AmbientLight(0x404050, 0.5);
+    scene.add(ambientLight);
+
+    const keyLight = new THREE.DirectionalLight(0xfff0e0, 1.2);
+    keyLight.position.set(5, 8, 5);
+    keyLight.castShadow = true;
+    keyLight.shadow.mapSize.set(1024, 1024);
+    scene.add(keyLight);
+
+    const fillLight = new THREE.DirectionalLight(0x7080ff, 0.3);
+    fillLight.position.set(-5, 3, -3);
+    scene.add(fillLight);
+
+    const rimLight = new THREE.PointLight(0xc9a86c, 0.8, 20);
+    rimLight.position.set(0, 2, -6);
+    scene.add(rimLight);
+
+    // ── MATERIALS ──
+    const caseMat = new THREE.MeshStandardMaterial({
+      color: 0x1a1a1e, metalness: 0.85, roughness: 0.25
+    });
+    const plateMat = new THREE.MeshStandardMaterial({
+      color: 0x2a2a2e, metalness: 0.9, roughness: 0.15
+    });
+    const pcbMat = new THREE.MeshStandardMaterial({
+      color: 0x0a2010, metalness: 0.3, roughness: 0.6
+    });
+    const foamMat = new THREE.MeshStandardMaterial({
+      color: 0x1c1818, metalness: 0.0, roughness: 0.95
+    });
+    const keycapMat = new THREE.MeshStandardMaterial({
+      color: 0x222226, metalness: 0.1, roughness: 0.5
+    });
+    const keycapAccentMat = new THREE.MeshStandardMaterial({
+      color: 0xc9a86c, metalness: 0.2, roughness: 0.4
+    });
+    const switchMat = new THREE.MeshStandardMaterial({
+      color: 0x8b4040, metalness: 0.3, roughness: 0.5
+    });
+    const switchStemMat = new THREE.MeshStandardMaterial({
+      color: 0xcc6666, metalness: 0.2, roughness: 0.4
+    });
+
+    // ── KEYBOARD GROUP ──
+    const keyboardGroup = new THREE.Group();
+    scene.add(keyboardGroup);
+
+    // Layer groups
+    const bottomCase = new THREE.Group(); // Layer 0
+    const foam1 = new THREE.Group();      // Layer 1
+    const pcbLayer = new THREE.Group();   // Layer 2
+    const foam2 = new THREE.Group();      // Layer 3
+    const plateLayer = new THREE.Group(); // Layer 4
+    const switchLayer = new THREE.Group();// Layer 5
+    const keycapLayer = new THREE.Group();// Layer 6
+    const topFrame = new THREE.Group();   // Layer 7
+
+    const layers = [bottomCase, foam1, pcbLayer, foam2, plateLayer, switchLayer, keycapLayer, topFrame];
+    layers.forEach(l => keyboardGroup.add(l));
+
+    // Dimensions
+    const kbW = 7.2, kbD = 3.0, layerH = 0.15;
+
+    // ── Bottom Case ──
+    const caseGeo = new THREE.BoxGeometry(kbW + 0.3, 0.35, kbD + 0.3);
+    const caseEdges = new THREE.Mesh(caseGeo, caseMat);
+    caseEdges.castShadow = true;
+    caseEdges.receiveShadow = true;
+    bottomCase.add(caseEdges);
+
+    // Case feet
+    const footGeo = new THREE.CylinderGeometry(0.12, 0.14, 0.08, 12);
+    const footMat = new THREE.MeshStandardMaterial({ color: 0x333336, metalness: 0.5, roughness: 0.3 });
+    [[-3, -0.2, -1.2], [3, -0.2, -1.2], [-3, -0.2, 1.2], [3, -0.2, 1.2]].forEach(pos => {
+      const foot = new THREE.Mesh(footGeo, footMat);
+      foot.position.set(...pos);
+      bottomCase.add(foot);
+    });
+
+    // ── Foam Layer 1 ──
+    const foam1Geo = new THREE.BoxGeometry(kbW - 0.1, layerH, kbD - 0.1);
+    const foam1Mesh = new THREE.Mesh(foam1Geo, foamMat);
+    foam1.add(foam1Mesh);
+
+    // ── PCB ──
+    const pcbGeo = new THREE.BoxGeometry(kbW - 0.1, 0.08, kbD - 0.15);
+    const pcbMesh = new THREE.Mesh(pcbGeo, pcbMat);
+    pcbLayer.add(pcbMesh);
+
+    // PCB traces (visual lines)
+    const traceGeo = new THREE.BoxGeometry(kbW - 0.5, 0.005, 0.02);
+    for (let i = 0; i < 8; i++) {
+      const trace = new THREE.Mesh(traceGeo, new THREE.MeshStandardMaterial({
+        color: 0x1a4020, metalness: 0.5, roughness: 0.3
+      }));
+      trace.position.set(0, 0.045, -1.2 + i * 0.35);
+      pcbLayer.add(trace);
+    }
+
+    // USB-C port
+    const usbGeo = new THREE.BoxGeometry(0.35, 0.12, 0.15);
+    const usbMat = new THREE.MeshStandardMaterial({ color: 0x888888, metalness: 0.9, roughness: 0.1 });
+    const usbPort = new THREE.Mesh(usbGeo, usbMat);
+    usbPort.position.set(0, 0, -kbD / 2 - 0.05);
+    pcbLayer.add(usbPort);
+
+    // ── Foam Layer 2 ──
+    const foam2Geo = new THREE.BoxGeometry(kbW - 0.15, layerH * 0.8, kbD - 0.2);
+    const foam2Mesh = new THREE.Mesh(foam2Geo, foamMat.clone());
+    foam2Mesh.material.color.set(0x201c1c);
+    foam2.add(foam2Mesh);
+
+    // ── Plate ──
+    const plateGeo = new THREE.BoxGeometry(kbW - 0.1, 0.08, kbD - 0.15);
+    const plateMesh = new THREE.Mesh(plateGeo, plateMat);
+    plateMesh.castShadow = true;
+    plateLayer.add(plateMesh);
+
+    // Plate holes (switch cutouts) - visual only
+    const holeGeo = new THREE.BoxGeometry(0.32, 0.09, 0.32);
+    const holeMat = new THREE.MeshStandardMaterial({ color: 0x0a0a0e, metalness: 0.0, roughness: 1.0 });
+
+    // ── KEYBOARD LAYOUT ──
+    const keyLayout = [];
+
+    // Row 0 - Esc + F keys + extras (y = 1.15)
+    const row0 = [
+      { w: 0.38, label: 'ESC', accent: true },
+      { w: 0.38, gap: 0.3 }, { w: 0.38 }, { w: 0.38 }, { w: 0.38 },
+      { w: 0.38, gap: 0.2 }, { w: 0.38 }, { w: 0.38 }, { w: 0.38 },
+      { w: 0.38, gap: 0.2 }, { w: 0.38 }, { w: 0.38 }, { w: 0.38 },
+      { w: 0.38, gap: 0.15 }, { w: 0.38 }, { w: 0.38 }
+    ];
+
+    // Row 1 - Number row (y = 0.72)
+    const row1 = [];
+    for (let i = 0; i < 15; i++) row1.push({ w: i === 14 ? 0.76 : 0.38 });
+
+    // Row 2 - QWERTY (y = 0.30)
+    const row2 = [{ w: 0.56 }]; // Tab
+    for (let i = 0; i < 13; i++) row2.push({ w: 0.38 });
+    row2.push({ w: 0.56 }); // Backslash
+
+    // Row 3 - Home row (y = -0.12)
+    const row3 = [{ w: 0.68 }]; // Caps
+    for (let i = 0; i < 12; i++) row3.push({ w: 0.38 });
+    row3.push({ w: 0.85, accent: true }); // Enter
+
+    // Row 4 - Shift row (y = -0.54)
+    const row4 = [{ w: 0.92 }]; // L Shift
+    for (let i = 0; i < 11; i++) row4.push({ w: 0.38 });
+    row4.push({ w: 1.06 }); // R Shift
+
+    // Row 5 - Bottom row (y = -0.96)
+    const row5 = [
+      { w: 0.52 }, { w: 0.52 }, { w: 0.52 },
+      { w: 2.6, accent: true }, // Space
+      { w: 0.38 }, { w: 0.38 }, { w: 0.38 },
+      { w: 0.38, gap: 0.15 }, { w: 0.38 }, { w: 0.38 }
+    ];
+
+    const rows = [
+      { keys: row0, y: 1.15 },
+      { keys: row1, y: 0.72 },
+      { keys: row2, y: 0.30 },
+      { keys: row3, y: -0.12 },
+      { keys: row4, y: -0.54 },
+      { keys: row5, y: -0.96 }
+    ];
+
+    // ── Build Keys ──
+    const switchGeo = new THREE.BoxGeometry(0.28, 0.22, 0.28);
+    const stemGeo = new THREE.CylinderGeometry(0.04, 0.04, 0.12, 6);
+
+    rows.forEach(row => {
+      let x = -kbW / 2 + 0.3;
+      row.keys.forEach(key => {
+        if (key.gap) x += key.gap;
+        const w = key.w || 0.38;
+        const kx = x + w / 2;
+        const kz = row.y;
+
+        // Keycap
+        const capGeo = new THREE.BoxGeometry(w - 0.04, 0.16, 0.36);
+        const capMesh = new THREE.Mesh(capGeo, key.accent ? keycapAccentMat : keycapMat);
+        capMesh.position.set(kx, 0, -kz);
+        capMesh.castShadow = true;
+        keycapLayer.add(capMesh);
+
+        // Switch housing
+        if (w < 1.5) { // Don't put switches under spacebar display
+          const sw = new THREE.Mesh(switchGeo, switchMat);
+          sw.position.set(kx, 0, -kz);
+          switchLayer.add(sw);
+
+          const stem = new THREE.Mesh(stemGeo, switchStemMat);
+          stem.position.set(kx, 0.16, -kz);
+          switchLayer.add(stem);
+        } else {
+          // Wide keys get stabilizer representations
+          const sw = new THREE.Mesh(switchGeo, switchMat);
+          sw.position.set(kx, 0, -kz);
+          switchLayer.add(sw);
+          const stem = new THREE.Mesh(stemGeo, switchStemMat);
+          stem.position.set(kx, 0.16, -kz);
+          switchLayer.add(stem);
+        }
+
+        // Plate cutout
+        const hole = new THREE.Mesh(holeGeo, holeMat);
+        hole.position.set(kx, 0, -kz);
+        plateLayer.add(hole);
+
+        x += w + 0.04;
+      });
+    });
+
+    // ── Rotary encoder (top-right) ──
+    const knobGeo = new THREE.CylinderGeometry(0.22, 0.22, 0.18, 24);
+    const knobMat = new THREE.MeshStandardMaterial({ color: 0x3a3a3e, metalness: 0.9, roughness: 0.15 });
+    const knob = new THREE.Mesh(knobGeo, knobMat);
+    knob.position.set(kbW / 2 - 0.4, 0.12, -1.15);
+    keycapLayer.add(knob);
+    // Knob grip lines
+    for (let i = 0; i < 16; i++) {
+      const angle = (i / 16) * Math.PI * 2;
+      const gripGeo = new THREE.BoxGeometry(0.01, 0.14, 0.02);
+      const grip = new THREE.Mesh(gripGeo, new THREE.MeshStandardMaterial({ color: 0x222226, metalness: 0.5, roughness: 0.3 }));
+      grip.position.set(
+        kbW / 2 - 0.4 + Math.cos(angle) * 0.215,
+        0.12,
+        -1.15 + Math.sin(angle) * 0.215
+      );
+      grip.rotation.y = angle;
+      keycapLayer.add(grip);
+    }
+
+    // ── Top Frame ──
+    // Frame is a border around the keycap area
+    const frameThickness = 0.15;
+    const frameH = 0.12;
+    const frameParts = [
+      // Top
+      { s: [kbW + 0.3, frameH, frameThickness], p: [0, 0, -kbD / 2 - 0.08] },
+      // Bottom
+      { s: [kbW + 0.3, frameH, frameThickness], p: [0, 0, kbD / 2 + 0.08] },
+      // Left
+      { s: [frameThickness, frameH, kbD + 0.3], p: [-kbW / 2 - 0.08, 0, 0] },
+      // Right
+      { s: [frameThickness, frameH, kbD + 0.3], p: [kbW / 2 + 0.08, 0, 0] }
+    ];
+    frameParts.forEach(fp => {
+      const geo = new THREE.BoxGeometry(...fp.s);
+      const mesh = new THREE.Mesh(geo, caseMat);
+      mesh.position.set(...fp.p);
+      mesh.castShadow = true;
+      topFrame.add(mesh);
+    });
+
+    // ── RGB LED strip under top frame (glow effect) ──
+    const rgbGlowMat = new THREE.MeshBasicMaterial({ color: 0xc9a86c, transparent: true, opacity: 0.4 });
+    const rgbStripGeo = new THREE.BoxGeometry(kbW - 0.2, 0.02, 0.03);
+    const rgbStripTop = new THREE.Mesh(rgbStripGeo, rgbGlowMat);
+    rgbStripTop.position.set(0, -0.05, -kbD / 2 + 0.1);
+    topFrame.add(rgbStripTop);
+    const rgbStripBot = new THREE.Mesh(rgbStripGeo, rgbGlowMat.clone());
+    rgbStripBot.position.set(0, -0.05, kbD / 2 - 0.1);
+    topFrame.add(rgbStripBot);
+
+    // ── Position layers in stack ──
+    const layerOffsets = [0, 0.35, 0.55, 0.72, 0.85, 1.0, 1.25, 1.25];
+    layers.forEach((l, i) => { l.userData.baseY = layerOffsets[i]; l.position.y = layerOffsets[i]; });
+
+    // Tilt keyboard slightly
+    keyboardGroup.rotation.x = -0.05;
+
+    // ── SCROLL-BASED ANIMATION ──
+    const explodeZone = document.getElementById('explode-zone');
+    let scrollProgress = 0;
+
+    // ── Layer labels ──
+    const labelContainer = document.createElement('div');
+    labelContainer.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:10;';
+    document.body.appendChild(labelContainer);
+
+    const layerNames = [
+      { name: 'Bottom Case', desc: 'CNC-machined 6063 aluminum housing with anodized coating.' },
+      { name: 'Dampening Foam', desc: 'IXPE foam layer absorbs vibration and reduces case ping.' },
+      { name: 'PCB', desc: 'Hot-swappable PCB with south-facing RGB LEDs and QMK/VIA support.' },
+      { name: 'PE Foam', desc: 'Polyethylene sheet adds a "poppy" sound signature to each keystroke.' },
+      { name: 'Mounting Plate', desc: 'Steel plate with gasket tabs for a balanced, even flex.' },
+      { name: 'Switches', desc: 'Pre-lubed mechanical switches with 5-pin hot-swap sockets.' },
+      { name: 'Keycaps', desc: 'Double-shot PBT keycaps with Cherry profile and dye-sub legends.' },
+      { name: 'Top Frame', desc: 'Seamless aluminum frame that completes the floating key design.' }
+    ];
+
+    const labelEl = document.createElement('div');
+    labelEl.style.cssText = `
+      position: fixed; top: 50%; left: 48px; transform: translateY(-50%);
+      pointer-events: none; transition: opacity 0.4s; max-width: 320px; z-index: 10;
+    `;
+    labelEl.innerHTML = `
+      <div style="font-size:10px;letter-spacing:4px;text-transform:uppercase;color:#c9a86c;margin-bottom:8px;" id="label-tag">Layer 01</div>
+      <h2 style="font-family:'Space Grotesk',sans-serif;font-size:32px;font-weight:400;letter-spacing:-1px;" id="label-title">Bottom Case</h2>
+      <p style="font-size:14px;color:#6b6b6b;line-height:1.7;margin-top:10px;" id="label-desc">CNC-machined housing.</p>
+    `;
+    labelContainer.appendChild(labelEl);
+
+    function updateScroll() {
+      const rect = explodeZone.getBoundingClientRect();
+      const totalScroll = explodeZone.offsetHeight - window.innerHeight;
+      const rawProgress = -rect.top / totalScroll;
+      scrollProgress = Math.max(0, Math.min(1, rawProgress));
+
+      // Show labels only during explode zone
+      const inZone = rawProgress >= 0 && rawProgress <= 1;
+      labelEl.style.opacity = inZone ? '1' : '0';
+
+      if (inZone) {
+        // Which layer is highlighted
+        const layerIndex = Math.min(7, Math.floor(scrollProgress * 8));
+        const layerInfo = layerNames[layerIndex];
+        document.getElementById('label-tag').textContent = `Layer 0${layerIndex + 1}`;
+        document.getElementById('label-title').textContent = layerInfo.name;
+        document.getElementById('label-desc').textContent = layerInfo.desc;
+      }
+    }
+
+    window.addEventListener('scroll', updateScroll, { passive: true });
+
+    // ── ANIMATION LOOP ──
+    const clock = new THREE.Clock();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const time = clock.getElapsedTime();
+
+      // Floating motion
+      keyboardGroup.position.y = Math.sin(time * 0.6) * 0.08;
+
+      // Scroll-driven explode
+      const explode = scrollProgress;
+
+      // Explode layers
+      const maxSeparation = 1.2;
+      layers.forEach((layer, i) => {
+        const centerIndex = 3.5;
+        const offset = (i - centerIndex) * maxSeparation * explode;
+        layer.position.y = layer.userData.baseY + offset;
+
+        // Fade layers that are being focused
+        layer.children.forEach(child => {
+          if (child.material) {
+            child.material.transparent = true;
+            child.material.opacity = 1.0;
+          }
+        });
+      });
+
+      // Camera orbit based on scroll
+      const heroEnd = 0;
+      const totalPage = document.documentElement.scrollHeight - window.innerHeight;
+      const fullScroll = window.scrollY / totalPage; // 0 to 1 over entire page
+
+      // Camera positions for different scroll phases
+      let camX, camY, camZ, lookY;
+
+      if (fullScroll < 0.05) {
+        // Hero: front angle
+        camX = Math.sin(time * 0.15) * 0.3;
+        camY = 4.5 + Math.sin(time * 0.2) * 0.1;
+        camZ = 10;
+        lookY = 0.8;
+      } else if (fullScroll < 0.35) {
+        // Explode zone: orbit around
+        const t = (fullScroll - 0.05) / 0.3;
+        const angle = t * Math.PI * 0.6 - 0.3;
+        camX = Math.sin(angle) * 9;
+        camY = 3 + t * 4;
+        camZ = Math.cos(angle) * 9;
+        lookY = 0.8 + explode * 2.5;
+      } else if (fullScroll < 0.5) {
+        // Top view
+        const t = (fullScroll - 0.35) / 0.15;
+        camX = THREE.MathUtils.lerp(4, 0.5, t);
+        camY = THREE.MathUtils.lerp(7, 8, t);
+        camZ = THREE.MathUtils.lerp(5, 3, t);
+        lookY = 1;
+      } else if (fullScroll < 0.6) {
+        // Side view
+        const t = (fullScroll - 0.5) / 0.1;
+        camX = THREE.MathUtils.lerp(0.5, 10, t);
+        camY = THREE.MathUtils.lerp(8, 2, t);
+        camZ = THREE.MathUtils.lerp(3, 0.5, t);
+        lookY = 1;
+      } else if (fullScroll < 0.7) {
+        // Rear view
+        const t = (fullScroll - 0.6) / 0.1;
+        camX = THREE.MathUtils.lerp(10, 0, t);
+        camY = THREE.MathUtils.lerp(2, 3, t);
+        camZ = THREE.MathUtils.lerp(0.5, -8, t);
+        lookY = 1;
+      } else if (fullScroll < 0.8) {
+        // Angled beauty shot
+        const t = (fullScroll - 0.7) / 0.1;
+        camX = THREE.MathUtils.lerp(0, -5, t);
+        camY = THREE.MathUtils.lerp(3, 4, t);
+        camZ = THREE.MathUtils.lerp(-8, 8, t);
+        lookY = 1;
+      } else {
+        // Final: gentle orbit
+        const t = (fullScroll - 0.8) / 0.2;
+        const angle = time * 0.2;
+        camX = Math.sin(angle) * (8 - t * 3);
+        camY = 3 + Math.sin(time * 0.3) * 0.3;
+        camZ = Math.cos(angle) * (8 - t * 3);
+        lookY = 1;
+      }
+
+      camera.position.lerp(new THREE.Vector3(camX, camY, camZ), 0.04);
+      const targetLook = new THREE.Vector3(0, lookY, 0);
+      camera.lookAt(targetLook);
+
+      // RGB glow animation
+      const rgbColor = new THREE.Color().setHSL((time * 0.1) % 1, 0.6, 0.5);
+      rgbGlowMat.color = rgbColor;
+      rgbStripBot.material.color = rgbColor;
+
+      // Rotate knob
+      knob.rotation.y = time * 0.5;
+
+      renderer.render(scene, camera);
+    }
+
+    animate();
+
+    // ── RESIZE ──
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+  </script>
+</body>
+</html>
